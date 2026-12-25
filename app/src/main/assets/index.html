@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none';script-src 'self';style-src 'self';img-src 'self';font-src 'self';base-uri 'none';form-action 'none'">
+<title>Disc Shelf</title>
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<svg class="sprite" aria-hidden="true">
+<symbol id="i-disc" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="2.6"/></symbol>
+<symbol id="i-heart" viewBox="0 0 24 24"><path d="M12 20s-7-4.6-7-9.4A3.9 3.9 0 0 1 12 8a3.9 3.9 0 0 1 7 2.6C19 15.4 12 20 12 20z"/></symbol>
+<symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4 4"/></symbol>
+<symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+<symbol id="i-cam" viewBox="0 0 24 24"><path d="M4 8h3l1.5-2h7L17 8h3a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13" r="3.4"/></symbol>
+<symbol id="i-star" viewBox="0 0 24 24"><path d="m12 4 2.5 5.2 5.5.8-4 3.9 1 5.6-5-2.7-5 2.7 1-5.6-4-3.9 5.5-.8z"/></symbol>
+<symbol id="i-x" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+<symbol id="i-back" viewBox="0 0 24 24"><path d="M15 5 8 12l7 7"/></symbol>
+<symbol id="i-list" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></symbol>
+<symbol id="i-grid" viewBox="0 0 24 24"><rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/></symbol>
+<symbol id="i-gear" viewBox="0 0 24 24"><path d="M4 7h16M7 12h10M10 17h4"/></symbol>
+</svg>
+
+<header class="appbar">
+ <div class="bar">
+  <label class="search"><svg class="i"><use href="#i-search"/></svg>
+   <input id="filter" type="search" placeholder="Search" aria-label="Search your discs" autocomplete="off"></label>
+  <button class="btn primary icon" data-act="scan" aria-label="Scan a barcode"><svg class="i"><use href="#i-cam"/></svg></button>
+  <button class="btn icon" data-act="open-add" aria-label="Add a disc by name"><svg class="i"><use href="#i-plus"/></svg></button>
+  <button class="btn icon" data-act="open-settings" aria-label="Settings"><svg class="i"><use href="#i-gear"/></svg></button>
+ </div>
+ <nav class="views" aria-label="Lists">
+  <button class="view" data-act="view" data-value="owned"><svg class="i"><use href="#i-disc"/></svg>Collection <span class="n" id="nOwned"></span></button>
+  <button class="view" data-act="view" data-value="wanted"><svg class="i"><use href="#i-heart"/></svg>Wishlist <span class="n" id="nWanted"></span></button>
+ </nav>
+</header>
+
+<main class="shell">
+ <div class="hero"><h1 id="viewtitle"></h1><span class="lcount" id="lcount"></span></div>
+ <div class="toolbar">
+  <select id="format" aria-label="Format"></select>
+  <select id="sort" aria-label="Sort by">
+   <option value="title">Title</option><option value="added">Newest added</option><option value="year">Year</option>
+   <option value="rating">Rating</option><option value="runtime">Length</option></select>
+  <div class="seg" role="group" aria-label="Layout">
+   <button data-act="mode" data-value="grid" aria-label="Covers"><svg class="i"><use href="#i-grid"/></svg></button>
+   <button data-act="mode" data-value="list" aria-label="List"><svg class="i"><use href="#i-list"/></svg></button></div>
+ </div>
+ <div id="list"></div>
+</main>
+
+<dialog id="detail" class="sheet" aria-label="Disc details"><div id="detailbody"></div></dialog>
+
+<dialog id="add" class="card" aria-labelledby="addtitle">
+ <div class="head"><h2 id="addtitle"></h2>
+  <button class="btn quiet icon" data-act="close" aria-label="Close"><svg class="i"><use href="#i-x"/></svg></button></div>
+ <div class="scanhero" id="scanhero"><strong>Scan the barcode on the back</strong>
+  <label class="check"><input type="checkbox" id="keep">Keep scanning</label>
+  <button class="btn primary" data-act="scan"><svg class="i"><use href="#i-cam"/></svg>Scan barcode</button></div>
+ <p class="hint" id="addhint"></p>
+ <form id="find" class="findrow">
+  <label class="field"><span>Title or barcode</span><input id="query" autocomplete="off" enterkeyhint="search" required></label>
+  <button class="btn primary">Find</button>
+ </form>
+ <div id="matches"></div>
+</dialog>
+
+<dialog id="settings" class="card" aria-labelledby="settitle">
+ <div class="head"><h2 id="settitle">Settings</h2>
+  <button class="btn quiet icon" data-act="close" aria-label="Close"><svg class="i"><use href="#i-x"/></svg></button></div>
+ <div class="row"><span>Theme</span><div class="seg" role="group" aria-label="Theme">
+  <button data-act="theme" data-value="auto">Auto</button><button data-act="theme" data-value="dark">Dark</button><button data-act="theme" data-value="light">Light</button></div></div>
+ <h3>Backup</h3>
+ <p class="hint">Your collection is stored only on this phone. Save a backup file now and then.</p>
+ <div class="acts"><button class="btn" data-act="export">Save backup</button><button class="btn" data-act="import">Restore backup</button></div>
+ <h3>More movie matches</h3>
+ <p class="hint">Finding discs works without this. A free TMDB key adds almost every movie when you search by title. Create one at
+  <a href="https://www.themoviedb.org/settings/api">themoviedb.org</a> and paste it here.</p>
+ <form id="keyform" class="findrow"><label class="field"><span>TMDB key</span><input id="tmdbkey" type="password" autocomplete="off"></label>
+  <button class="btn">Save</button></form>
+ <h3>Credits</h3>
+ <p class="hint">Disc details and covers from <a href="https://thediscdb.com">TheDiscDb</a>. Barcodes also from <a href="https://www.upcitemdb.com">UPCitemdb</a>.</p>
+ <p class="hint"><img src="tmdb.svg" alt="TMDB" class="tmdb">This product uses the TMDB API but is not endorsed or certified by TMDB.</p>
+</dialog>
+
+<div id="notice" class="notice" role="status" aria-live="polite" hidden popover="manual"><span id="msg"></span>
+ <button class="btn quiet" id="noticeact" hidden></button>
+ <button class="btn quiet icon" data-act="dismiss" aria-label="Dismiss"><svg class="i"><use href="#i-x"/></svg></button></div>
+<script src="lookup.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
